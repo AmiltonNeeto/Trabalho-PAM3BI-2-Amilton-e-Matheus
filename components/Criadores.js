@@ -5,7 +5,7 @@ import {
   Platform,
   StatusBar,
   Image,
-  FlatList,
+  ScrollView,
   Dimensions,
 } from 'react-native';
 import { Text } from 'react-native-paper';
@@ -42,27 +42,29 @@ const dados = [
 export default function Criadores() {
   return (
     <View style={styles.wrapper}>
-      <View style={styles.row}>
-        {dados.map((item) => (
-          <View key={item.id} style={styles.card}>
-            <Text style={[styles.title, { color: '#3cb13cff' }]}>{item.titulo}</Text>
-            <Image source={item.imagem} style={styles.image} />
-            <Text style={styles.paragraph}>{item.descricao}</Text>
-            <Text style={[styles.title, { color: '#3cb13cff' }, { fontSize: 18, marginTop: 15 }]}>
-              Curiosidades
-            </Text>
-            {item.curiosidades.map((curio, index) => (
-              <Text key={index} style={styles.paragraph}>• {curio}</Text>
-            ))}
-          </View>
-        ))}
-      </View>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.row}>
+          {dados.map((item) => (
+            <View key={item.id} style={styles.card}>
+              <Text style={[styles.title, { color: '#3cb13cff' }]}>{item.titulo}</Text>
+              <Image source={item.imagem} style={styles.image} />
+              <Text style={styles.paragraph}>{item.descricao}</Text>
+              <Text style={[styles.title, { color: '#3cb13cff' }, { fontSize: 18, marginTop: 15 }]}>
+                Curiosidades
+              </Text>
+              {item.curiosidades.map((curio, index) => (
+                <Text key={index} style={styles.paragraph}>• {curio}</Text>
+              ))}
+            </View>
+          ))}
+        </View>
+      </ScrollView>
     </View>
   );
 }
 
 const windowWidth = Dimensions.get('window').width;
-const cardWidth = (windowWidth - 60) / 2; // 20px padding + 10px gap
+const cardWidth = windowWidth > 600 ? (windowWidth - 60) / 2 : windowWidth - 40;
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -70,12 +72,16 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
     backgroundColor: '#fff',
   },
+  container: {
+    paddingBottom: 20, // dá espaço no final do scroll
+  },
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',   // permite os elementos quebrarem de linha
+    justifyContent: 'center',
     padding: 20,
     gap: 10,
-  },
+  },  
   card: {
     width: cardWidth,
     backgroundColor: '#fff',
@@ -94,9 +100,8 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   image: {
-    width: cardWidth,
+    width: '100%',
     height: 140,
-    alignSelf: 'center',
     borderRadius: 10,
     marginBottom: 15,
   },

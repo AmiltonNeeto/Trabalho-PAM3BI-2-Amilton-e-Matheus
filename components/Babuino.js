@@ -6,13 +6,13 @@ import {
   StatusBar,
   Image,
   FlatList,
+  Dimensions,
 } from 'react-native';
-import { Appbar, Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 
 export default Babuino = () => {
   const navigation = useNavigation();
-  const theme = useTheme();
   const [input, setInput] = useState('');
 
   const curiosidades = [
@@ -32,11 +32,13 @@ export default Babuino = () => {
         )}
         ListHeaderComponent={
           <>
-
-            <Image
-              source={require('./assets/babuino.jpg')}
-              style={styles.image}
-            />
+            <View style={styles.imageContainer}>
+              <Image
+                source={require('./assets/babuino.jpg')}
+                style={styles.image}
+                resizeMode="cover"
+              />
+            </View>
             <Text style={styles.paragraph}>
               Os babuínos são primatas do gênero Papio, conhecidos por sua inteligência e comportamento social complexo.
               Vivem em grupos que podem chegar a centenas de indivíduos e possuem uma hierarquia bem definida.
@@ -53,6 +55,8 @@ export default Babuino = () => {
     </View>
   );
 };
+
+const { width } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -76,12 +80,18 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: 12,
     color: '#333',
+    textAlign: 'justify',
+  },
+  imageContainer: {
+    width: '100%',
+    height: undefined,
+    aspectRatio: 3 / 2,
+    borderRadius: 10,
+    overflow: 'hidden', // garante que nada saia do container
+    marginBottom: 20,
   },
   image: {
-    borderRadius: 10,
-    marginBottom: 20,
-    alignSelf: 'center', 
-    width: 600,
-    height: 400,
+    width: '100%',
+    height: '100%',
   },
 });

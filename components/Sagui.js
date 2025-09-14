@@ -12,6 +12,7 @@ import {
   Text,
   ScrollView,
   Alert,
+  Dimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -31,11 +32,8 @@ export default function Sagui() {
   const carregarObservacoes = async () => {
     try {
       const dados = await AsyncStorage.getItem('observacoesSagui');
-      if (dados !== null) {
-        setListaObservacoes(JSON.parse(dados));
-      } else {
-        setListaObservacoes([]);
-      }
+      if (dados !== null) setListaObservacoes(JSON.parse(dados));
+      else setListaObservacoes([]);
     } catch {
       Alert.alert('Erro', 'Não foi possível carregar as observações.');
     }
@@ -64,13 +62,8 @@ export default function Sagui() {
       await AsyncStorage.setItem('observacoesSagui', JSON.stringify(novaLista));
       setListaObservacoes(novaLista);
       Alert.alert('Sucesso', 'Observação salva!');
-
-      setNome('');
-      setLocal('');
-      setQuantidade('');
-      setComportamento('');
-      setGrupo(false);
-      setObservacoes('');
+      setNome(''); setLocal(''); setQuantidade('');
+      setComportamento(''); setGrupo(false); setObservacoes('');
     } catch {
       Alert.alert('Erro', 'Não foi possível salvar a observação.');
     }
@@ -78,7 +71,6 @@ export default function Sagui() {
 
   const deletarObservacao = async (id) => {
     const novaLista = listaObservacoes.filter((item) => item.id !== id);
-
     try {
       await AsyncStorage.setItem('observacoesSagui', JSON.stringify(novaLista));
       setListaObservacoes(novaLista);
@@ -91,7 +83,10 @@ export default function Sagui() {
   return (
     <View style={styles.wrapper}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Image source={require('./assets/sagui.jpeg')} style={styles.image} />
+        <View style={styles.imageContainer}>
+          <Image source={require('./assets/sagui.jpeg')} style={styles.image} resizeMode="cover" />
+        </View>
+
         <Text style={styles.paragraph}>
           Os saguis são pequenos primatas pertencentes à família Callitrichidae, encontrados principalmente nas florestas da América do Sul, especialmente no Brasil.
         </Text>
@@ -113,21 +108,21 @@ export default function Sagui() {
 
         <Text style={[styles.title, { marginTop: 30 }]}>Ficha de Observação de Sagui</Text>
 
-        <View style={{ flexDirection: 'row', gap: 10, marginBottom: 15 }}>
+        <View style={styles.row}>
           <TextInput
-            style={[styles.input, { flex: 1 }]}
+            style={styles.input}
             placeholder="Nome"
             value={nome}
             onChangeText={setNome}
           />
           <TextInput
-            style={[styles.input, { flex: 1 }]}
+            style={styles.input}
             placeholder="Local"
             value={local}
             onChangeText={setLocal}
           />
           <TextInput
-            style={[styles.input, { flex: 1 }]}
+            style={styles.input}
             placeholder="Quantidade"
             keyboardType="numeric"
             value={quantidade}
@@ -135,14 +130,14 @@ export default function Sagui() {
           />
         </View>
 
-        <View style={{ flexDirection: 'row', gap: 10, marginBottom: 15, alignItems: 'center' }}>
+        <View style={[styles.row, { alignItems: 'center' }]}>
           <TextInput
             style={[styles.input, { flex: 2 }]}
             placeholder="Comportamento"
             value={comportamento}
             onChangeText={setComportamento}
           />
-          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginLeft: 30 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginLeft: 10 }}>
             <Text style={{ fontSize: 16, marginRight: 8 }}>Estava em grupo?</Text>
             <Switch value={grupo} onValueChange={setGrupo} />
           </View>
@@ -155,17 +150,17 @@ export default function Sagui() {
           onChangeText={setObservacoes}
           multiline
         />
-          <TouchableOpacity style={styles.button} onPress={salvarObservacao}>
+
+        <TouchableOpacity style={styles.button} onPress={salvarObservacao}>
           <Text style={styles.buttonText}>Salvar Observação</Text>
         </TouchableOpacity>
-       
-          <TouchableOpacity
+
+        <TouchableOpacity
           style={[styles.button, { backgroundColor: 'green', marginBottom: 30 }]}
           onPress={() => setListaObservacoes([])}
         >
           <Text style={styles.buttonText}>Limpar Tela</Text>
         </TouchableOpacity>
-
 
         <Text style={[styles.title, { marginTop: 30 }]}>Observações Salvas</Text>
 
@@ -185,7 +180,12 @@ export default function Sagui() {
                 {item.observacoes ? <Text>Observações: {item.observacoes}</Text> : null}
                 <Text style={styles.data}>Data: {new Date(item.data).toLocaleString()}</Text>
 
-                
+                <TouchableOpacity
+                  onPress={() => deletarObservacao(item.id)}
+                  style={[styles.button, { backgroundColor: 'red', marginTop: 10 }]}
+                >
+                  <Text style={styles.buttonText}>Deletar</Text>
+                </TouchableOpacity>
               </View>
             )}
             style={{ marginTop: 10 }}
@@ -195,6 +195,8 @@ export default function Sagui() {
     </View>
   );
 }
+
+const { width } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -207,25 +209,37 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     backgroundColor: '#fff',
   },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginBottom: 15,
+  },
   title: {
     fontSize: 22,
     fontWeight: 'bold',
     marginBottom: 20,
     color: 'green',
     alignSelf: 'center',
+    textAlign: 'center',
   },
   paragraph: {
     fontSize: 16,
     lineHeight: 22,
     marginBottom: 12,
     color: '#333',
+    textAlign: 'justify',
+  },
+  imageContainer: {
+    width: '100%',
+    aspectRatio: 3 / 2,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginBottom: 20,
   },
   image: {
-    borderRadius: 10,
-    marginBottom: 20,
-    alignSelf: 'center', 
-    width: 600,
-    height: 400,
+    width: '100%',
+    height: '100%',
   },
   input: {
     borderWidth: 1,
@@ -235,12 +249,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     fontSize: 16,
     marginBottom: 15,
-  },
-  switchRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 15,
+    flexGrow: 1,
+    minWidth: '45%',
   },
   button: {
     backgroundColor: 'green',
@@ -248,8 +258,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     marginBottom: 15,
-    width: 180,
-    alignSelf: 'center', 
+    alignSelf: 'center',
+    minWidth: 160,
+    width: width * 0.6,
+    maxWidth: 300,
   },
   buttonText: {
     color: 'white',
